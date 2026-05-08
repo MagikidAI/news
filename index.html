@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0">
+<title>Magikid Worlds 2026</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f3f4f6;
+    color: #1f2937;
+  }
+  .topbar {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(209, 213, 219, 0.9);
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+  .lang-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: #4b5563;
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  .lang-btn:hover {
+    background: rgba(0, 0, 0, 0.05);
+  }
+  .lang-btn.active {
+    background: #0055a5;
+    color: #ffffff;
+    border-color: #0055a5;
+  }
+  .frame-wrap {
+    height: 100%;
+    padding-top: 0;
+  }
+  iframe {
+    border: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #f3f4f6;
+  }
+  @media (max-width: 480px) {
+    .topbar {
+      top: 8px;
+      right: 8px;
+      padding: 3px;
+    }
+    .lang-btn {
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <button id="btn-zh" class="lang-btn" type="button">中文</button>
+    <button id="btn-en" class="lang-btn" type="button">English</button>
+  </div>
+
+  <div class="frame-wrap">
+    <iframe id="content-frame" title="Magikid Worlds 2026 Report"></iframe>
+  </div>
+
+<script>
+(function () {
+  var pages = {
+    zh: "pages/magikid-worlds-2026-final.html",
+    en: "pages/magikid-worlds-2026-final-en.html"
+  };
+
+  var frame = document.getElementById("content-frame");
+  var zhBtn = document.getElementById("btn-zh");
+  var enBtn = document.getElementById("btn-en");
+
+  function getInitialLang() {
+    var urlLang = new URLSearchParams(window.location.search).get("lang");
+    if (urlLang === "zh" || urlLang === "en") return urlLang;
+
+    var saved = localStorage.getItem("magikid-lang");
+    if (saved === "zh" || saved === "en") return saved;
+
+    var navLang = (navigator.language || "").toLowerCase();
+    return navLang.indexOf("zh") === 0 ? "zh" : "en";
+  }
+
+  function setActiveButton(lang) {
+    zhBtn.classList.toggle("active", lang === "zh");
+    enBtn.classList.toggle("active", lang === "en");
+  }
+
+  function render(lang) {
+    var safeLang = lang === "en" ? "en" : "zh";
+    setActiveButton(safeLang);
+    frame.src = pages[safeLang];
+    localStorage.setItem("magikid-lang", safeLang);
+
+    var nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set("lang", safeLang);
+    window.history.replaceState({}, "", nextUrl.toString());
+  }
+
+  zhBtn.addEventListener("click", function () { render("zh"); });
+  enBtn.addEventListener("click", function () { render("en"); });
+
+  render(getInitialLang());
+})();
+</script>
+</body>
+</html>
